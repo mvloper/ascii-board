@@ -13,7 +13,7 @@
         }
 
         body {
-            margin: 0;
+            margin: 40px;
             background-color: var(--bk);
             color: var(--wt);
             font-family: monospace;
@@ -39,6 +39,7 @@
 
         #container {
             display: flex;
+            gap: 40px;
         }
 
         pre {
@@ -57,6 +58,9 @@
 </head>
 
 <body>
+    <header>
+        <p>ASCII drawing station! Paint using the character in the "brush" textbox.</p>
+    </header>
     <div id="container">
         <div id="blackboard"></div>
         <main>
@@ -72,10 +76,9 @@
     document.onmousemove = mouseEvent;
     const rows = 40;
     const cols = 100;
-    const margin = 40;
     const blackboard = document.getElementById("blackboard");
-    document.getElementById("container").style.margin = `${margin}px`;
-    document.getElementById("container").style.gap = `${margin}px`;
+    var bbtop = window.pageYOffset + blackboard.getBoundingClientRect().top;
+    var bbleft = window.pageYOffset + blackboard.getBoundingClientRect().left;
     const fontsize = window.getComputedStyle(blackboard, null).getPropertyValue('font-size');
     fillCanvas();
     const h = blackboard.clientHeight;
@@ -115,11 +118,13 @@
         }
     }
     function mouseEvent(event) {
-        var x = Math.floor((event.clientX - margin) / fontwidth);
-        var y = Math.floor((event.clientY - margin) / fontheight);
-        if (x < cols && y < rows && mousedown) {
+        var x = Math.floor((event.clientX - bbleft) / fontwidth);
+        var y = Math.floor((event.clientY - bbtop) / fontheight);
+        if (1 <= x && x < cols &&
+            0 <= y && y < rows && mousedown) {
             var line = document.getElementById(`line${y}`);
             var html = line.innerHTML;
+            console.log(x, y)
             line.innerHTML = `${html.slice(0, x - 1)}${brush[0]}${html.slice(x, html.length)}`;
         }
     }
