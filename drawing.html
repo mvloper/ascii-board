@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <title>DASH</title>
+    <style>
+        :root {
+            --bk: rgb(51, 54, 56);
+            --wt: antiquewhite;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bk);
+            color: var(--wt);
+            font-family: monospace;
+        }
+
+        #blackboard {
+            width: max-content;
+            height: max-content;
+            display: block;
+            background-color: var(--bk);
+            color: var(--wt);
+            font-size: 16px;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: monospace;
+            box-sizing: border-box;
+            border: 2px solid var(--wt);
+        }
+
+        #container {
+            display: flex;
+        }
+
+        pre {
+            margin: 0;
+            padding: 0;
+        }
+
+        textarea {
+            width: 3rem;
+            height: 2rem;
+            background-color: var(--bk);
+            color: var(--wt);
+            border: 2px solid var(--wt);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <div id="blackboard"></div>
+        <main>
+            <div>brush</div>
+            <textarea id="brush">#</textarea>
+        </main>
+    </div>
+</body>
+
+
+
+<script>
+    document.onmousemove = mouseEvent;
+    const rows = 40;
+    const cols = 100;
+    const margin = 40;
+    const blackboard = document.getElementById("blackboard");
+    document.getElementById("container").style.margin = `${margin}px`;
+    document.getElementById("container").style.gap = `${margin}px`;
+    const fontsize = window.getComputedStyle(blackboard, null).getPropertyValue('font-size');
+    fillCanvas();
+    const h = blackboard.clientHeight;
+    const w = blackboard.clientWidth;
+    const fontheight = h / (rows + 1);
+    const fontwidth = w / (cols + 1);
+
+    var brusharea = document.getElementById("brush");
+    if (brusharea.addEventListener) {
+        brusharea.addEventListener('input', updateBrush, false);
+    } else if (brusharea.attachEvent) {
+        brusharea.attachEvent('onpropertychange', updateBrush);
+    }
+    brush = [brusharea.innerHTML[0]];
+
+    var mousedown = 0;
+    document.body.onmousedown = function () {
+        ++mousedown;
+    }
+    document.body.onmouseup = function () {
+        --mousedown;
+    }
+
+    function updateBrush() {
+        brush[0] = brusharea.value[0];
+    }
+
+    function fillCanvas() {
+        var i, j, line;
+        for (i = 0; i < rows; i++) {
+            blackboard.innerHTML += `<pre class="line" id=line${i}></pre>`
+            line = document.getElementById(`line${i}`);
+            for (j = 0; j < cols; j++) {
+                line.innerHTML += " ";
+            }
+            line.innerHTML += "\n"
+        }
+    }
+    function mouseEvent(event) {
+        var x = Math.floor((event.clientX - margin) / fontwidth);
+        var y = Math.floor((event.clientY - margin) / fontheight);
+        if (x < cols && y < rows && mousedown) {
+            var line = document.getElementById(`line${y}`);
+            var html = line.innerHTML;
+            line.innerHTML = `${html.slice(0, x - 1)}${brush[0]}${html.slice(x, html.length)}`;
+        }
+    }
+</script>
+
+</html>
